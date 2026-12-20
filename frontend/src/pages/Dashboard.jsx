@@ -83,7 +83,7 @@ export default function Dashboard() {
     <>
       <Topbar title="Panel Principal" />
 
-      <main className="space-y-6 p-8">
+      <main className="space-y-6 p-4 sm:p-8">
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           <div className="space-y-6 xl:col-span-2">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -127,7 +127,8 @@ export default function Dashboard() {
                   Hoy — 19 de Ago, 2026
                 </span>
               </div>
-              <div className="overflow-x-auto">
+              {/* Vista para Tablet/Desktop (Tabla tradicional) */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
@@ -168,6 +169,36 @@ export default function Dashboard() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Vista Mobile (Tarjetas verticales) */}
+              <div className="divide-y divide-slate-100 md:hidden">
+                {activeRepairs.map((r) => (
+                  <div key={r.plate} className="p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">{r.vehicle}</p>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                          {r.plate}
+                        </span>
+                      </div>
+                      <span className="rounded-md bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-600">
+                        {r.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+                      <span>Propietario: <strong className="text-orange-500 font-medium">{r.owner}</strong></span>
+                      <span>{r.type}</span>
+                    </div>
+
+                    {r.mileage != null && (
+                      <div className="text-xs text-slate-400">
+                        Kilometraje: {r.mileage.toLocaleString()} km
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </div>

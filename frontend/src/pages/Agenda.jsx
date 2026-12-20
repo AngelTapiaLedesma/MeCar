@@ -1,4 +1,5 @@
 import { Fragment, useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Calendar as CalendarIcon,
   Table,
@@ -58,6 +59,7 @@ export default function Agenda() {
   const [colorFiltro, setColorFiltro] = useState("Todos");
   const [vista, setVista] = useState("tabla");
   const [syncing, setSyncing] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [citas, setCitas] = useState([]);
   const [tickets, setTickets] = useState([]);
@@ -120,6 +122,14 @@ export default function Agenda() {
     return onVehiclesChanged(() => loadData(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (searchParams.get("create") === "true") {
+      closeAppointmentForm();
+      setNewAppointmentModalOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     if (!bridgeModalData && !newAppointmentModalOpen && !newCategoryModalOpen && !deleteAppointment) return;
@@ -387,7 +397,7 @@ export default function Agenda() {
     <>
       <Topbar title="Agenda de Servicios" />
 
-      <main className="space-y-6 p-8">
+      <main className="space-y-6 p-4 sm:p-8">
         {/* Header & Controls */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -545,7 +555,8 @@ export default function Agenda() {
           </div>
         ) : vista === "tabla" ? (
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
+            {/* Vista Desktop / Tablet (Tabla) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 text-left text-[11px] uppercase tracking-wide text-slate-400">
@@ -628,6 +639,98 @@ export default function Agenda() {
                   )}
                 </tbody>
               </table>
+            </div>
+
+            {/* Vista Mobile (Tarjetas) */}
+            <div className="divide-y divide-slate-100 md:hidden">
+              {citasFiltradas.map((cita) => (
+                <div key={cita.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span
+                      className={[
+                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                        cita.categoryColor || "bg-slate-50 text-slate-600 border-slate-200",
+                      ].join(" ")}
+                    >
+                      {cita.categoryName}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs font-medium text-slate-500">
+                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                      {cita.startDate}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                      <Car className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 truncate">{cita.vehiculo || "Vehículo"}</p>
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                        {cita.placas}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-slate-600">
+                    <User className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <span>Propietario: <strong className="text-slate-900">{cita.cliente || "Cliente"}</strong></span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleCita(cita.id)}
+                    className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    <span>{expandedCitas[cita.id] ? "Ocultar descripción" : "Ver descripción"}</span>
+                    {expandedCitas[cita.id] ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                  </button>
+
+                  {expandedCitas[cita.id] && (
+                    <div className="rounded-lg bg-slate-50 p-3 text-xs">
+                      <p className="font-semibold uppercase tracking-wide text-slate-400 text-[10px]">Descripción</p>
+                      <p className="mt-1 text-slate-700">{cita.name || "Sin descripción."}</p>
+                      {cita.verification && (
+                        <p className="mt-2 text-slate-500">
+                          Verificación: {cita.verification.color} · No circula {cita.verification.noCircula} · {cita.verification.periodLabel}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => openEditAppointment(cita)}
+                      className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+                      title="Editar cita"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteAppointment(cita)}
+                      className="rounded-lg border border-red-200 p-2 text-red-500 hover:bg-red-50"
+                      title="Eliminar cita"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGenerarTicket(cita)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-xs font-medium text-white shadow-sm hover:bg-orange-600"
+                    >
+                      <FileText className="h-3.5 w-3.5" /> Generar Ticket
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              {citasFiltradas.length === 0 && (
+                <div className="px-4 py-12 text-center text-sm text-slate-400">
+                  No hay citas programadas. Da clic en "Nueva Cita" para agendar la primera.
+                </div>
+              )}
             </div>
           </div>
         ) : (

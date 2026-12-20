@@ -1,6 +1,7 @@
 import { normalizeTitle } from "../utils/text";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+// Same-origin: Vite proxya estas rutas al backend (ver vite.config.js).
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 
 const AVATAR_COLORS = [
   "bg-amber-500",

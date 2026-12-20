@@ -18,6 +18,7 @@ const getConnection = async () => {
         return pool;
     } catch (error) {
         console.error('Error fatal conectando a la base de datos:', error);
+        throw error; // Propaga el error para que los controladores lo manejen
     }
 };
 

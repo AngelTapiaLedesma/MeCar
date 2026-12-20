@@ -14,7 +14,7 @@ services:
     build: ./backend 
     container_name: gestor_mecanico_backend
     ports:
-      - "5000:5000" # Puerto típico de Flask
+      - "5000:5000" # Puerto del backend Express
     environment:
       - DB_SERVER=sqlserver
       - DB_USER=sa
@@ -28,6 +28,8 @@ services:
     container_name: gestor_mecanico_frontend
     ports:
       - "5173:5173" # Cambia a "3000:3000" si usaste Create React App en lugar de Vite
+    environment:
+      - BACKEND_TARGET=http://backend:5000
     depends_on:
       - backend
 

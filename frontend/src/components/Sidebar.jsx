@@ -17,7 +17,7 @@ export default function Sidebar() {
   return (
     <aside
       className={[
-        "flex h-screen shrink-0 flex-col bg-slate-950 transition-all duration-200",
+        "hidden md:flex h-screen shrink-0 flex-col bg-slate-950 transition-all duration-200",
         collapsed ? "w-16" : "w-56",
       ].join(" ")}
     >
